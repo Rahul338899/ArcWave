@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArcWave | Arc Ecosystem Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        vercelBlack: '#000000',
+                        vercelZinc: '#09090b',
+                        vercelBorder: '#27272a',
+                    },
+                    backgroundImage: {
+                        'hero-glow': 'radial-gradient(ellipse 50% 50% at 50% -20%, rgba(120,119,198,0.15), transparent)',
+                        'grid-pattern': 'linear-gradient(to right, #27272a 1px, transparent 1px), linear-gradient(to bottom, #27272a 1px, transparent 1px)'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #000;
+            color: #ededed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Next.js style grid background */
+        .bg-grid {
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, transparent, black, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 10%, black 50%, transparent 90%);
+        }
+
+        /* Vercel style Card Hover Effects */
+        .vercel-card {
+            background: rgba(9, 9, 11, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .vercel-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .vercel-input {
+            background: #09090b;
+            border: 1px solid #27272a;
+            transition: all 0.2s ease;
+        }
+
+        .vercel-input:focus {
+            border-color: #52525b;
+            outline: none;
+            box-shadow: 0 0 0 1px #52525b;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-zinc-800 selection:text-white font-sans">
+
+    <div class="fixed inset-0 bg-hero-glow pointer-events-none z-[-1]"></div>
+    <div class="fixed inset-0 bg-grid-pattern bg-grid opacity-[0.15] pointer-events-none z-[-2]"></div>
+
+    <nav class="sticky top-0 z-50 border-b border-white/[0.08] bg-black/60 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white"><path d="M12 2L2 22h20L12 2z"/></svg>
+                <span class="text-lg font-semibold tracking-tight text-zinc-100">ArcWave</span>
+                <span class="hidden md:inline-block px-2 py-0.5 ml-2 text-[10px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-800 rounded-md">BETA</span>
+            </div>
+            
+            <button id="connectBtn" onclick="connectWallet()" class="bg-white text-black hover:bg-zinc-200 px-4 py-1.5 rounded-md text-sm font-medium transition-colors duration-200">
+                Connect Wallet
+            </button>
+        </div>
+    </nav>
+
+    <main class="flex-grow w-full max-w-6xl mx-auto px-6 py-16 md:py-24 flex flex-col items-center z-10">
+        
+        <div class="text-center max-w-3xl mb-16 space-y-4">
+            <a href="#" class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-800 bg-zinc-900/50 text-xs font-medium text-zinc-300 hover:bg-zinc-800 transition-colors">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
+                Connected to Arc Testnet
+            </a>
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-500">
+                Ship to Arc Ecosystem.
+            </h1>
+            <p class="text-zinc-400 text-base md:text-lg max-w-2xl mx-auto">
+                The ultimate developer terminal. Connect your EVM wallet to track cross-chain testnet activity and deploy smart contracts with zero friction.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
+            
+            <div class="vercel-card rounded-xl p-6 md:p-8 flex flex-col">
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-zinc-100 tracking-tight">On-Chain Activity</h2>
+                    <p class="text-sm text-zinc-500 mt-1">Monitor wallets natively on Arc.</p>
+                </div>
+                
+                <div class="space-y-4 flex-grow">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-500 mb-1.5">EVM ADDRESS</label>
+                        <input type="text" id="trackAddress" placeholder="0x..." class="vercel-input w-full rounded-md px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600">
+                    </div>
+                    <button onclick="trackActivity()" class="w-full bg-zinc-100 text-zinc-900 hover:bg-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                        Scan Network
+                    </button>
+                    
+                    <div id="trackerResults" class="hidden mt-4 bg-black border border-zinc-800 rounded-md p-4">
+                        <div class="flex justify-between items-center mb-3 pb-3 border-b border-zinc-800">
+                            <span class="text-sm text-zinc-400">Native Gas Balance</span>
+                            <span class="text-sm font-semibold text-zinc-100"><span id="arcBalance">0.00</span></span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-zinc-400">Total Transactions</span>
+                            <span class="text-sm font-mono text-zinc-100" id="txCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vercel-card rounded-xl p-6 md:p-8 flex flex-col">
+                <div class="mb-6 flex justify-between items-start">
+                    <div>
+                        <h2 class="text-lg font-semibold text-zinc-100 tracking-tight">Contract Deployer</h2>
+                        <p class="text-sm text-zinc-500 mt-1">Deploy ERC-20 Memecoins.</p>
+                    </div>
+                    <span class="px-2 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] text-zinc-400 font-mono">ERC-20</span>
+                </div>
+                
+                <div class="space-y-4 flex-grow">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 mb-1.5">NAME</label>
+                            <input type="text" id="tokenName" placeholder="ArcDoge" class="vercel-input w-full rounded-md px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 mb-1.5">SYMBOL</label>
+                            <input type="text" id="tokenSymbol" placeholder="ADG" class="vercel-input w-full rounded-md px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-500 mb-1.5">TOTAL SUPPLY</label>
+                        <input type="number" id="tokenSupply" placeholder="1000000" class="vercel-input w-full rounded-md px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600">
+                    </div>
+                    
+                    <button onclick="deployCoin()" class="w-full bg-zinc-100 text-zinc-900 hover:bg-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 mt-2">
+                        Deploy to Arc
+                    </button>
+                    
+                    <div id="deployStatusContainer" class="hidden mt-3 p-3 rounded-md text-[11px] font-mono border bg-black break-all">
+                        <p id="deployStatus"></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="border-t border-white/[0.05] bg-black mt-auto">
+        <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            
+            <div class="text-center md:text-left flex flex-col items-center md:items-start gap-1">
+                <div class="flex items-center gap-2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-zinc-400"><path d="M12 2L2 22h20L12 2z"/></svg>
+                    <span class="text-sm font-medium tracking-tight text-zinc-300">ArcWave</span>
+                </div>
+                <p class="text-xs text-zinc-500">Website build by <span class="text-zinc-300">Rahul Sarkar</span> for Arc Ecosystem.</p>
+            </div>
+
+            <div class="flex items-center gap-6 text-xs font-medium text-zinc-500">
+                <a href="mailto:cocmaster443@gmail.com" class="hover:text-zinc-200 transition-colors flex items-center gap-1.5">
+                    Email
+                </a>
+                <a href="https://x.com/Rahul338833" target="_blank" class="hover:text-zinc-200 transition-colors flex items-center gap-1.5">
+                    X (Twitter)
+                </a>
+                <span class="cursor-default flex items-center gap-1.5">
+                    Discord: <span class="text-zinc-300">earth497</span>
+                </span>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        let provider;
+        let signer;
+        let userAddress;
+
+        // 1. Connect Wallet
+        async function connectWallet() {
+            if (typeof window.ethereum !== 'undefined') {
+                try {
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    signer = provider.getSigner();
+                    userAddress = await signer.getAddress();
+                    
+                    const shortAddress = userAddress.substring(0, 6) + '...' + userAddress.substring(38);
+                    const btn = document.getElementById('connectBtn');
+                    btn.innerText = shortAddress;
+                    btn.className = "bg-zinc-900 text-zinc-100 border border-zinc-800 px-4 py-1.5 rounded-md text-sm font-mono transition-colors duration-200";
+                } catch (error) {
+                    console.error(error);
+                    alert("Connection request rejected.");
+                }
+            } else {
+                alert("MetaMask is required to use ArcWave.");
+            }
+        }
+
+        // 2. Activity Tracker (Using REAL Arc Testnet RPC)
+        async function trackActivity() {
+            const addressInput = document.getElementById('trackAddress').value;
+            if (!ethers.utils.isAddress(addressInput)) return alert("Invalid EVM address.");
+
+            const scanBtn = event.target;
+            const originalText = scanBtn.innerText;
+            scanBtn.innerText = "Scanning...";
+
+            try {
+                // Official Arc Testnet RPC URL
+                const rpcProvider = provider ? provider : new ethers.providers.JsonRpcProvider("https://rpc.testnet.arc.network"); 
+                
+                const balance = await rpcProvider.getBalance(addressInput);
+                const txCount = await rpcProvider.getTransactionCount(addressInput);
+
+                document.getElementById('trackerResults').classList.remove('hidden');
+                document.getElementById('arcBalance').innerText = parseFloat(ethers.utils.formatEther(balance)).toFixed(4);
+                document.getElementById('txCount').innerText = txCount;
+            } catch (error) {
+                console.error(error);
+                alert("Failed to fetch data from Arc Testnet.");
+            } finally {
+                scanBtn.innerText = originalText;
+            }
+        }
+
+        // 3. Token Deployer
+        async function deployCoin() {
+            if (!signer) return alert("Please connect your wallet first.");
+
+            const name = document.getElementById('tokenName').value;
+            const symbol = document.getElementById('tokenSymbol').value;
+            const supply = document.getElementById('tokenSupply').value;
+
+            if (!name || !symbol || !supply) return alert("Missing token details.");
+
+            const container = document.getElementById('deployStatusContainer');
+            const statusText = document.getElementById('deployStatus');
+            
+            container.classList.remove('hidden');
+            container.className = "mt-3 p-3 rounded-md text-[11px] font-mono border border-zinc-700 text-zinc-400 bg-zinc-900";
+            statusText.innerText = "> Awaiting wallet confirmation...";
+
+            try {
+                const abi = ["constructor(string memory name_, string memory symbol_, uint256 initialSupply_)"];
+                
+                // Dev Note: Paste compiled ERC-20 bytecode here for actual deployment!
+                const bytecode = "0x"; 
+
+                if(bytecode === "0x") {
+                    container.className = "mt-3 p-3 rounded-md text-[11px] font-mono border border-red-900/50 text-red-400 bg-red-900/10";
+                    statusText.innerText = "> ERR: Contract bytecode missing. Developer must provide compiled Solidity bytecode.";
+                    return;
+                }
+
+                const factory = new ethers.ContractFactory(abi, bytecode, signer);
+                const parsedSupply = ethers.utils.parseUnits(supply.toString(), 18);
+                const contract = await factory.deploy(name, symbol, parsedSupply);
+                
+                container.className = "mt-3 p-3 rounded-md text-[11px] font-mono border border-blue-900/50 text-blue-400 bg-blue-900/10";
+                statusText.innerText = `> Broadcasting tx: ${contract.deployTransaction.hash}`;
+                
+                await contract.deployed();
+                
+                container.className = "mt-3 p-3 rounded-md text-[11px] font-mono border border-emerald-900/50 text-emerald-400 bg-emerald-900/10";
+                statusText.innerText = `> Success. Deployed at: ${contract.address}`;
+            } catch (error) {
+                console.error(error);
+                container.className = "mt-3 p-3 rounded-md text-[11px] font-mono border border-red-900/50 text-red-400 bg-red-900/10";
+                statusText.innerText = "> ERR: Deployment failed or rejected by user.";
+            }
+        }
+    </script>
+</body>
+</html>
+
